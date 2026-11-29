@@ -1,0 +1,32 @@
+.results .card { margin-top: 20px; }
+.results-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.results-head .actions { margin-top: 0; display: flex; gap: 10px; }
+.stats { display: flex; gap: 18px; color: var(--muted); margin: 0; font-size: 15px; }
+.note { color: var(--amber); }
+.results .small { font-size: 13px; margin: 8px 0 0; }
+.points { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 8px 0 16px; }
+.point { display: flex; flex-direction: column; gap: 4px; padding: 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 11px; }
+.point strong { font-size: 26px; color: var(--ink); }
+.price-chart { margin: 0; }
+.price-chart svg { width: 100%; height: auto; display: block; }
+.price-chart figcaption { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.legend { display: inline-flex; align-items: center; gap: 8px; }
+.swatch { display: inline-block; width: 18px; height: 10px; background: rgba(95, 174, 139, 0.35); border-radius: 2px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+.grid-2 .card { margin-top: 20px; }
+.grid-2 h2, .results h2 { font-size: 22px; margin-top: 4px; }
+.results table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.results th, .results td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+.results th { color: var(--faint); font-weight: 600; font-size: 13px; }
+.results td:nth-child(n + 2), .results th:nth-child(n + 2) { text-align: right; font-family: var(--mono); }
+.bars { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 8px; }
+.bars li { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(60px, 1fr) 48px; gap: 10px; align-items: center; font-size: 14px; }
+.bar { height: 8px; background: var(--raised); border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--amber); }
+.bars .mono { text-align: right; color: var(--muted); }
+.comments { padding-left: 18px; color: var(--muted); }
+.comments li { margin-bottom: 8px; }
+.signin { display: grid; gap: 10px; max-width: 460px; }
+.signin label { font-weight: 700; }
+.signin input { font: 16px var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); border-radius: 10px; padding: 12px 14px; }
+@media (max-width: 600px) { .bars li { grid-template-columns: 1fr 60px 40px; } }

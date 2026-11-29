@@ -1,0 +1,101 @@
+/* Rewind's look, from the desktop app: warm near-black, warm off-white, amber for matches,
+   red for recording, timecodes in a monospace face. */
+:root {
+  --bg: #0e0f12;
+  --panel: #141519;
+  --raised: #1c1d23;
+  --line: #26282f;
+  --line-strong: #34363f;
+  --ink: #eceae4;
+  --muted: #9a9ca5;
+  --faint: #62656f;
+  --amber: #ffb547;
+  --amber-soft: rgba(255, 181, 71, 0.14);
+  --rec: #ff4d3d;
+  --good: #5fae8b;
+  --radius: 14px;
+  --sans: Figtree, 'Segoe UI', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a { color: var(--ink); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--amber); }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; margin: 0 0 0.4em; }
+h1 { font-size: clamp(40px, 6.4vw, 76px); font-weight: 800; }
+h2 { font-size: clamp(30px, 4vw, 46px); font-weight: 800; }
+h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+p { margin: 0 0 1em; max-width: 66ch; }
+code, .mono { font-family: var(--mono); font-size: 0.92em; }
+
+.shell { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+.wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
+.page { width: min(1180px, 100% - 40px); margin: 0 auto; padding: 64px 0 96px; }
+.narrow { width: min(760px, 100% - 40px); }
+.lede { color: var(--muted); font-size: 20px; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 14px max(20px, calc((100% - 1180px) / 2));
+  background: rgba(14, 15, 18, 0.82);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; text-decoration: none; }
+.topbar nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.topbar nav a { text-decoration: none; color: var(--muted); padding: 8px 12px; border-radius: 9px; font-weight: 600; font-size: 15px; }
+.topbar nav a:hover, .topbar nav a.active { color: var(--ink); background: var(--raised); }
+
+.footer {
+  border-top: 1px solid var(--line);
+  padding: 28px max(20px, calc((100% - 1180px) / 2)) 40px;
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px;
+  color: var(--faint); font-size: 14px;
+}
+.footer p { margin: 0; }
+.footer a { color: var(--muted); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 22px; border-radius: 11px;
+  font: 700 16px var(--sans); text-decoration: none; cursor: pointer;
+  border: 1px solid var(--line-strong); background: var(--raised); color: var(--ink);
+  transition: transform 0.15s, background 0.15s, border-color 0.15s;
+}
+.btn:hover { border-color: var(--faint); transform: translateY(-1px); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.primary:hover { background: #fff; }
+.btn[aria-disabled='true'], .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .topbar { gap: 12px; }
+  .topbar nav { gap: 0; flex-wrap: nowrap; }
+  .topbar nav a { padding: 6px 7px; font-size: 14px; }
+  .brand { font-size: 17px; gap: 8px; }
+  .lede { font-size: 18px; }
+}
+
+.brand-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bg); background: var(--amber); border-radius: 6px; padding: 2px 7px; }
+.topbar-link { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 15px; }
+.topbar-link:hover { color: var(--ink); }
