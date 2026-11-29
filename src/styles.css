@@ -7,8 +7,8 @@
   --line: #26282f;
   --line-strong: #34363f;
   --ink: #eceae4;
-  --muted: #9a9ca5;
-  --faint: #62656f;
+  --muted: #b4b6be;
+  --faint: #7f828d;
   --amber: #ffb547;
   --amber-soft: rgba(255, 181, 71, 0.14);
   --rec: #ff4d3d;
@@ -76,8 +76,8 @@ main { flex: 1; }
   transition: transform 0.15s, background 0.15s, border-color 0.15s;
 }
 .btn:hover { border-color: var(--faint); transform: translateY(-1px); }
-.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.btn.primary:hover { background: #fff; }
+.btn.primary { background: var(--amber); color: #17120a; border-color: var(--amber); box-shadow: 0 10px 30px -12px rgba(255, 181, 71, 0.7); }
+.btn.primary:hover { background: #ffc56a; box-shadow: 0 14px 40px -12px rgba(255, 181, 71, 0.9); }
 .btn[aria-disabled='true'], .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }

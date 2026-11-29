@@ -232,7 +232,7 @@ export function Survey() {
             <span>TC 00:{pad(index)}:{pad((index * 7) % 60)}:{pad((index * 13) % 25)}</span>
           </div>
 
-          <div key={index} className={`stage ${dir}`}>
+          <div key={index} className={`stage ${dir}`} data-q={pad(index + 1)}>
             <span className="fx-flash mono" aria-hidden="true">{dir === 'rew' ? '◀◀' : dir === 'ffwd' ? '▶▶' : ''}</span>
             <p className="q-count mono">Question {index + 1} of {QUESTIONS.length}</p>
             <QuestionView q={q} draft={draft} setDraft={setDraft} set={set} toggle={toggle} error={error} heading={heading} />
