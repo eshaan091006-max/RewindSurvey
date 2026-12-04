@@ -374,8 +374,8 @@ function Waitlist() {
     setBusy(true)
     const r = await joinWaitlist(email, true)
     setBusy(false)
-    if (r.ok) setMessage({ text: "You're on the list. We'll email you once, when Pro is ready.", ok: true })
-    else if (r.error === 'duplicate') setMessage({ text: "You're already on the list.", ok: true })
+    // The same reply for a new and an existing address: the form mustn't reveal who signed up.
+    if (r.ok || r.error === 'duplicate') setMessage({ text: "You're on the list. We'll email you once, when Pro is ready.", ok: true })
     else setMessage({ text: "Couldn't add you. Check your connection and try again.", ok: false })
   }
 

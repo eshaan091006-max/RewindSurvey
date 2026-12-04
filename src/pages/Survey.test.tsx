@@ -135,7 +135,8 @@ describe('Survey', () => {
     joinWaitlist.mockResolvedValue({ ok: false, error: 'duplicate' })
     await user.click(within(box).getByRole('checkbox'))
     await user.click(within(box).getByRole('button', { name: 'Join the waitlist' }))
-    expect(await within(box).findByText("You're already on the list.")).toBeInTheDocument()
+    // Same reply as a new sign-up, so the form can't be used to check who is on the list.
+    expect(await within(box).findByText("You're on the list. We'll email you once, when Pro is ready.")).toBeInTheDocument()
     expect(joinWaitlist).toHaveBeenCalledWith('priya@example.com', true)
   })
 

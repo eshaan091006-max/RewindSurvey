@@ -52,7 +52,9 @@ export async function sendSignInLink(email: string): Promise<Result> {
     if (!c) return { ok: false, error: 'not_configured' }
     const { error } = await c.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/results`, shouldCreateUser: true },
+      // Only existing accounts (the admins') get a link: strangers can't create accounts or use
+      // this form to make Supabase email any address they like.
+      options: { emailRedirectTo: `${window.location.origin}/results`, shouldCreateUser: false },
     })
     return error ? { ok: false, error: 'offline' } : { ok: true }
   } catch {
