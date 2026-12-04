@@ -25,7 +25,8 @@ describe('survey site', () => {
     renderAt(path)
     expect(screen.getByRole('link', { name: /rewind home/i })).toHaveAttribute('href', 'https://rewind.example')
     expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', 'https://rewind.example/privacy')
-    expect(screen.getByText(/St\. Xavier's College/)).toBeInTheDocument()
+    expect(screen.getByText('Answers are anonymous.')).toBeInTheDocument()
+    expect(screen.queryByText(/built by/i)).toBeNull()
   })
 
   it('shows a 404 with a link back to the survey', () => {

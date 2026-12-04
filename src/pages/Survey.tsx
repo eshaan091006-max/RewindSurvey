@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Reels } from '../components/Reels'
 import { joinWaitlist, submitResponse } from '../lib/data'
 import {
   FEATURES, FREQUENCIES, MODELS, OSES, parseRupees, ROLES, SAFEGUARDS, TRUSTS, validateStep, WORKAROUNDS,
@@ -48,6 +47,13 @@ const QUESTIONS: Question[] = [
   { id: 'comment', step: 5, kind: 'comment', title: 'Anything else?' },
 ]
 const LAST = QUESTIONS.length - 1
+
+/** Roughly how long is left, at about 13 seconds a question. */
+function leftText(index: number): string {
+  const secs = (QUESTIONS.length - index - 1) * 13
+  if (secs <= 0) return 'last one'
+  return secs < 60 ? 'under a minute left' : `about ${Math.round(secs / 60)} min left`
+}
 
 type PriceText = Record<keyof PriceAnswers, string>
 interface Draft {
@@ -98,7 +104,6 @@ function withNumbers(d: Draft): Partial<Answers> {
 }
 
 const errorFor = (q: Question, d: Draft): string | undefined => validateStep(q.step, withNumbers(d))[q.id]
-const pad = (n: number) => String(n).padStart(2, '0')
 
 export function Survey() {
   const [draft, setDraft] = useState<Draft>(loadDraft)
@@ -204,42 +209,40 @@ export function Survey() {
   }, [])
 
   const count = q.kind === 'score' ? 5 : (q.options?.length ?? 0)
-  const mode = dir === 'rew' ? '◀◀ REW' : dir === 'ffwd' ? '▶▶ FF' : '▶ PLAY'
 
   return (
     <div className="survey page">
       <header className="survey-head">
-        <p className="eyebrow-time mono"><span className="rec-dot" aria-hidden="true" /> REC · market survey</p>
+        <p className="eyebrow mono"><span className="rec-dot" aria-hidden="true" /> Market survey · 3 minutes</p>
         <h1>Help us shape Rewind</h1>
         <p className="lede">
-          Fourteen quick questions, about three minutes. We ask only for your opinions, never anything Rewind would
-          save, and no name.
+          Fourteen quick questions. We ask only for your opinions, never anything Rewind would save, and no name.
         </p>
       </header>
 
       {status === 'sent' ? (
         <div className="deck thanks" role="status">
-          <p className="mono tc-big" aria-hidden="true">■ STOP · TAPE SAVED</p>
+          <p className="done-mark" aria-hidden="true">✓</p>
           <h2>Thank you</h2>
           <p>Your answers are in. They decide what Rewind Pro will cost and what it does first.</p>
           <p className="muted">Want to hear when Pro is ready? Join the waitlist below.</p>
         </div>
       ) : (
         <div className="deck" ref={deck}>
-          <div className="hud mono" aria-hidden="true">
-            <span className="hud-mode"><span className="rec-dot" /> {mode}</span>
-            <Reels size={30} speed={dir === 'still' ? 6 : 1.2} />
-            <span>TC 00:{pad(index)}:{pad((index * 7) % 60)}:{pad((index * 13) % 25)}</span>
+          <div className="progress" aria-hidden="true">
+            <span className="progress-fill" style={{ width: `${((index + 1) / QUESTIONS.length) * 100}%` }} />
           </div>
 
-          <div key={index} className={`stage ${dir}`} data-q={pad(index + 1)}>
-            <span className="fx-flash mono" aria-hidden="true">{dir === 'rew' ? '◀◀' : dir === 'ffwd' ? '▶▶' : ''}</span>
-            <p className="q-count mono">Question {index + 1} of {QUESTIONS.length}</p>
+          <div key={index} className={`stage ${dir}`}>
+            <p className="q-count mono">
+              Question {index + 1} of {QUESTIONS.length}
+              <span className="q-left" aria-hidden="true"> · {leftText(index)}</span>
+            </p>
             <QuestionView q={q} draft={draft} setDraft={setDraft} set={set} toggle={toggle} error={error} heading={heading} />
           </div>
 
           <div className="controls">
-            {index > 0 && <button type="button" className="btn" onClick={() => go(index - 1, 'rew')}>Back</button>}
+            {index > 0 && <button type="button" className="btn ghost" onClick={() => go(index - 1, 'rew')}>Back</button>}
             {index < LAST ? (
               <button type="button" className="btn primary" onClick={goNext}>Next</button>
             ) : (
@@ -253,11 +256,6 @@ export function Survey() {
             <p className="error" role="alert">Couldn't send your answers. Check your connection and try again.</p>
           )}
 
-          <ol className="tape" aria-hidden="true">
-            {QUESTIONS.map((question, i) => (
-              <li key={question.id} className={i < index ? 'done' : i === index ? 'now' : ''} />
-            ))}
-          </ol>
         </div>
       )}
 
@@ -387,15 +385,16 @@ function Waitlist() {
       <p className="muted">Pro is planned, not on sale. Leave your email and we'll write once, when it's ready.</p>
       <div className="field">
         <label htmlFor="wl-email">Your email</label>
-        <input id="wl-email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />
+        <div className="inline-form">
+          <input id="wl-email" type="email" autoComplete="email" placeholder="you@example.com" value={email}
+            onChange={e => setEmail(e.target.value)} />
+          <button type="button" className="btn" onClick={join} disabled={busy}>Join the waitlist</button>
+        </div>
       </div>
       <label className="consent">
         <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
         <span>Email me when Rewind Pro is ready. Nothing else.</span>
       </label>
-      <div className="actions">
-        <button type="button" className="btn" onClick={join} disabled={busy}>Join the waitlist</button>
-      </div>
       {message && <p className={message.ok ? 'ok' : 'error'} role="status">{message.text}</p>}
     </section>
   )

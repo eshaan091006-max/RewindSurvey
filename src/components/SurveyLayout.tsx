@@ -19,7 +19,7 @@ export function SurveyLayout() {
         <Outlet />
       </main>
       <footer className="footer">
-        <p>Built by Eshaan Sinha &amp; Abhinav Kumar, St. Xavier's College, Mumbai. Answers are anonymous.</p>
+        <p>Answers are anonymous.</p>
         <p>
           <a href={`${config.mainUrl ?? ''}/privacy`}>Privacy policy</a>
         </p>
