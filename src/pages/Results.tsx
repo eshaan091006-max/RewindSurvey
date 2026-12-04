@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { PriceChart, rupees } from '../components/PriceChart'
 import { toCsv } from '../lib/csv'
 import { fetchResponses, getSession, isAdmin, sendSignInLink, signOut, waitlistCount, type StoredResponse } from '../lib/data'
@@ -37,49 +37,61 @@ export function Results() {
     }
   }, [attempt])
 
-  if (view === 'loading') return <section className="page narrow"><p className="muted">Loading…</p></section>
+  if (view === 'loading') return <Gate><p className="muted">Loading the results…</p></Gate>
   if (view === 'error')
     return (
-      <section className="page narrow">
-        <h1>Survey results</h1>
+      <Gate>
         <p className="error" role="alert">Couldn't load the results. Check your connection.</p>
         <button className="btn" onClick={() => { setView('loading'); setAttempt(n => n + 1) }}>Try again</button>
-      </section>
+      </Gate>
     )
   if (view === 'signed_out') return <SignIn />
   if (view === 'not_admin')
     return (
-      <section className="page narrow">
-        <h1>Survey results</h1>
+      <Gate>
         <p>This page is for the Rewind team.</p>
         <button className="btn" onClick={() => signOut().then(() => location.reload())}>Sign out</button>
-      </section>
+      </Gate>
     )
   return <Dashboard rows={rows} waitlist={waitlist} />
 }
 
+/** The small centred card every non-dashboard state of this page uses. */
+function Gate({ children, lede }: { children: ReactNode; lede?: string }) {
+  return (
+    <section className="page gate">
+      <p className="eyebrow mono"><span className="rec-dot" aria-hidden="true" /> Team only</p>
+      <h1>Survey results</h1>
+      {lede && <p className="lede">{lede}</p>}
+      <div className="card gate-card">{children}</div>
+    </section>
+  )
+}
+
 function SignIn() {
   const [email, setEmail] = useState('')
-  const [state, setState] = useState<'idle' | 'sent' | 'failed'>('idle')
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle')
   return (
-    <section className="page narrow">
-      <h1>Survey results</h1>
-      <p className="lede">For the Rewind team. We'll email you a one-time sign-in link.</p>
+    <Gate lede="We'll email you a one-time sign-in link.">
       <form
-        className="card signin"
+        className="signin"
         onSubmit={async e => {
           e.preventDefault()
+          setState('sending')
           const r = await sendSignInLink(email)
           setState(r.ok ? 'sent' : 'failed')
         }}
       >
         <label htmlFor="admin-email">Email</label>
-        <input id="admin-email" type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />
-        <button className="btn primary" type="submit">Send sign-in link</button>
+        <input id="admin-email" type="email" required autoComplete="email" placeholder="you@example.com" value={email}
+          onChange={e => setEmail(e.target.value)} />
+        <button className="btn primary" type="submit" disabled={state === 'sending'}>
+          {state === 'sending' ? 'Sending…' : 'Send sign-in link'}
+        </button>
         {state === 'sent' && <p className="ok" role="status">Check your inbox for the link, then come back here.</p>}
         {state === 'failed' && <p className="error" role="alert">Couldn't send the link. Try again in a minute.</p>}
       </form>
-    </section>
+    </Gate>
   )
 }
 
@@ -103,21 +115,42 @@ function Dashboard({ rows: stored, waitlist }: { rows: StoredResponse[]; waitlis
     URL.revokeObjectURL(url)
   }
 
+  const topFeature = [...features].sort((p, q) => q[1] - p[1])[0]
+  const kpis: [string, string, string][] = [
+    ['Suggested Pro price', points.enough && points.opp !== null ? rupees(points.opp) : '–',
+      points.enough ? 'One-year licence' : `Appears at ${MIN_RESPONSES} responses (${Math.max(0, MIN_RESPONSES - rows.length)} to go)`],
+    ['Would use it free', pct(answers.filter(keen).length, answers.length), '4 or 5 out of 5'],
+    ['Would pay', pct(answers.filter(payers).length, answers.length), 'At their own bargain price'],
+    ['Most wanted', topFeature ? topFeature[0] : '–', topFeature ? `${topFeature[1]} of ${answers.length} picked it` : 'No answers yet'],
+  ]
+
   return (
     <section className="page results">
       <div className="results-head">
         <div>
+          <p className="eyebrow mono"><span className="rec-dot" aria-hidden="true" /> Live from Supabase</p>
           <h1>Survey results</h1>
-          <p className="stats mono"><span>{rows.length} responses</span><span>{waitlist} on the waitlist</span></p>
+          <p className="stats mono"><span>{rows.length} responses</span><span aria-hidden="true">·</span><span>{waitlist} on the waitlist</span></p>
           {skipped > 0 && <p className="faint small">{skipped} malformed {skipped === 1 ? 'response' : 'responses'} skipped</p>}
         </div>
         <div className="actions">
-          <button className="btn" onClick={download}>Download CSV</button>
-          <button className="btn" onClick={() => signOut().then(() => location.reload())}>Sign out</button>
+          <button className="btn primary" onClick={download}>Download CSV</button>
+          <button className="btn ghost" onClick={() => signOut().then(() => location.reload())}>Sign out</button>
         </div>
       </div>
 
+      <div className="kpis">
+        {kpis.map(([label, value, note]) => (
+          <div className="kpi" key={label}>
+            <span className="kpi-label">{label}</span>
+            <strong className="kpi-value">{value}</strong>
+            <span className="kpi-note">{note}</span>
+          </div>
+        ))}
+      </div>
+
       <div className="card">
+        <p className="card-eyebrow mono">Pricing</p>
         <h2>What should Pro cost?</h2>
         {!points.enough && <p className="note">Not enough responses yet: the price appears at {MIN_RESPONSES}.</p>}
         {points.enough && (
@@ -142,7 +175,8 @@ function Dashboard({ rows: stored, waitlist }: { rows: StoredResponse[]; waitlis
 
       <div className="grid-2">
         <div className="card">
-          <h2>Demand</h2>
+          <p className="card-eyebrow mono">Demand</p>
+          <h2>Who would use it, and pay</h2>
           <table>
             <thead><tr><th>Group</th><th>People</th><th>Would use it free</th><th>Would pay their bargain price</th></tr></thead>
             <tbody>
@@ -158,6 +192,7 @@ function Dashboard({ rows: stored, waitlist }: { rows: StoredResponse[]; waitlis
           <p className="faint small">"Would" means 4 or 5 on a 1–5 scale.</p>
         </div>
         <div className="card">
+          <p className="card-eyebrow mono">Product</p>
           <h2>Preferred way to pay</h2>
           <ul className="bars">
             {MODELS.map(([m, label]) => {
@@ -171,15 +206,17 @@ function Dashboard({ rows: stored, waitlist }: { rows: StoredResponse[]; waitlis
               <li key={f}><span>{f}</span><span className="bar"><i style={{ width: pct(n, answers.length) }} /></span><span className="mono">{n}</span></li>
             ))}
           </ul>
+          {features.size === 0 && <p className="muted">No answers yet.</p>}
         </div>
       </div>
 
-      {comments.length > 0 && (
-        <div className="card">
-          <h2>Latest comments</h2>
-          <ul className="comments">{comments.map((c, i) => <li key={i}>{c}</li>)}</ul>
-        </div>
-      )}
+      <div className="card">
+        <p className="card-eyebrow mono">In their words</p>
+        <h2>Latest comments</h2>
+        {comments.length > 0
+          ? <ul className="comments">{comments.map((c, i) => <li key={i}>{c}</li>)}</ul>
+          : <p className="muted">No comments yet. The last question is optional, so most people skip it.</p>}
+      </div>
     </section>
   )
 }

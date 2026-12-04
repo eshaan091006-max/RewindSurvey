@@ -14,10 +14,10 @@ export function PriceChart({ curves, points }: { curves: Curves; points: PricePo
   const y = (s: number) => T + (1 - s) * (H - T - B)
   const path = (vals: number[]) => prices.map((p, i) => `${i ? 'L' : 'M'}${x(p).toFixed(1)} ${y(vals[i]).toFixed(1)}`).join(' ')
   const series = [
-    { name: 'Too cheap', vals: curves.tooCheap, colour: '#ff8a7e', dash: '6 4' },
-    { name: 'A bargain', vals: curves.cheap, colour: '#ffb547', dash: '6 4' },
-    { name: 'Getting expensive', vals: curves.expensive, colour: '#ffb547', dash: '' },
-    { name: 'Too expensive', vals: curves.tooExpensive, colour: '#ff8a7e', dash: '' },
+    { name: 'Too cheap', vals: curves.tooCheap, colour: '#3987e5', dash: '6 4' },
+    { name: 'A bargain', vals: curves.cheap, colour: '#199e70', dash: '6 4' },
+    { name: 'Getting expensive', vals: curves.expensive, colour: '#c98500', dash: '' },
+    { name: 'Too expensive', vals: curves.tooExpensive, colour: '#d95926', dash: '' },
   ]
   const ticks = Array.from({ length: 5 }, (_, i) => lo + ((hi - lo) * i) / 4)
 
