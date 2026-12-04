@@ -30,7 +30,7 @@ npm run build
    |---|---|
    | `VITE_SUPABASE_URL` | Supabase → Project Settings → API → Project URL |
    | `VITE_SUPABASE_ANON_KEY` | The publishable (anon) key. Safe in the browser: row-level security only lets visitors add rows. |
-   | `VITE_MAIN_URL` | The product site's URL, e.g. `https://rewind.vercel.app`, for the logo and privacy-policy links |
+   | `VITE_MAIN_URL` | The product site's URL, e.g. `https://rewind-virid.vercel.app`, for the logo and privacy-policy links |
 
 3. Deploy, then set the product site's `VITE_SURVEY_URL` to this site's URL and redeploy that one too.
 
