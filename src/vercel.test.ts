@@ -15,4 +15,5 @@ it('sends security headers: no framing, no sniffing, and only our own scripts', 
   expect(headers['Content-Security-Policy']).toContain("script-src 'self'")
   expect(headers['Content-Security-Policy']).toContain('https://*.supabase.co')
   expect(headers['Content-Security-Policy']).toContain("frame-ancestors 'none'")
+  expect(headers['Content-Security-Policy']).not.toContain('googleapis')
 })

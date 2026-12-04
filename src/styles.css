@@ -14,7 +14,7 @@
   --rec: #ff4d3d;
   --good: #5fae8b;
   --radius: 14px;
-  --sans: Figtree, 'Segoe UI', system-ui, sans-serif;
+  --sans: 'Figtree Variable', Figtree, 'Segoe UI', system-ui, sans-serif;
   --mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
   color-scheme: dark;
 }
