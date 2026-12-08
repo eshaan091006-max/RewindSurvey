@@ -4,6 +4,23 @@ const W = 760, H = 340, L = 56, R = 20, T = 24, B = 48
 
 export const rupees = (v: number) => `₹${Math.round(v).toLocaleString('en-IN')}`
 
+/** Round amounts for the price axis (1, 2 or 5 times a power of ten), at most seven of them. */
+export function niceTicks(lo: number, hi: number): number[] {
+  const range = hi - lo
+  if (!(range > 0)) return [lo]
+  for (let mag = 10 ** Math.floor(Math.log10(range) - 1); ; mag *= 10) {
+    for (const m of [1, 2, 5]) {
+      const step = m * mag
+      const first = Math.ceil(lo / step) * step
+      if (Math.floor((hi - first) / step) + 1 <= 7) {
+        const out: number[] = []
+        for (let v = first; v <= hi + 1e-9; v += step) out.push(v)
+        return out
+      }
+    }
+  }
+}
+
 /** Van Westendorp chart: four cumulative curves over price, the acceptable range shaded, the
  * optimal and indifference prices marked. Drawn by hand so it stays light and on-brand. */
 export function PriceChart({ curves, points }: { curves: Curves; points: PricePoints }) {
@@ -19,7 +36,13 @@ export function PriceChart({ curves, points }: { curves: Curves; points: PricePo
     { name: 'Getting expensive', vals: curves.expensive, colour: '#c98500', dash: '' },
     { name: 'Too expensive', vals: curves.tooExpensive, colour: '#d95926', dash: '' },
   ]
-  const ticks = Array.from({ length: 5 }, (_, i) => lo + ((hi - lo) * i) / 4)
+  const ticks = niceTicks(lo, hi)
+  // The optimal and indifference prices are often close: each label gets its own row, and one
+  // near the right edge reads leftwards from its line so it stays inside the chart.
+  const markers = [
+    { v: points.opp, label: 'Optimal' },
+    { v: points.ipp, label: 'Indifference' },
+  ].filter((m): m is { v: number; label: string } => m.v !== null)
 
   return (
     <figure className="price-chart">
@@ -39,17 +62,18 @@ export function PriceChart({ curves, points }: { curves: Curves; points: PricePo
         {series.map(s => (
           <path key={s.name} d={path(s.vals)} fill="none" stroke={s.colour} strokeWidth="2.2" strokeDasharray={s.dash} />
         ))}
-        {[
-          { v: points.opp, label: 'Optimal' },
-          { v: points.ipp, label: 'Indifference' },
-        ].map(m =>
-          m.v === null ? null : (
-            <g key={m.label}>
-              <line x1={x(m.v)} x2={x(m.v)} y1={T} y2={H - B} stroke="#eceae4" strokeDasharray="3 3" />
-              <text x={x(m.v) + 6} y={T + 14} fontSize="12" fill="#eceae4">{`${m.label} ${rupees(m.v)}`}</text>
-            </g>
-          ),
-        )}
+        {markers.map(m => (
+          <line key={m.label} x1={x(m.v)} x2={x(m.v)} y1={T} y2={H - B} stroke="#eceae4" strokeDasharray="3 3" />
+        ))}
+        {markers.map((m, i) => {
+          const left = x(m.v) > W - R - 150
+          return (
+            <text key={m.label} className="marker" x={x(m.v) + (left ? -6 : 6)} y={T + 14 + i * 18} textAnchor={left ? 'end' : 'start'}
+              fontSize="12" fill="#eceae4" stroke="#111216" strokeWidth="4" paintOrder="stroke">
+              {`${m.label} ${rupees(m.v)}`}
+            </text>
+          )
+        })}
       </svg>
       <figcaption>
         {series.map(s => (
